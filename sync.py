@@ -24,7 +24,16 @@ def scrape_stocks():
         page.goto(URL, wait_until="networkidle", timeout=60_000)
 
         # Turn on "No volume spike only" filter
-        page.get_by_text("No volume spike only", exact=False).first.click()
+       page.wait_for_load_state("networkidle")
+
+try:
+    filter_btn = page.get_by_text("No volume spike only", exact=False).first
+    filter_btn.wait_for(state="visible", timeout=15000)
+    filter_btn.scroll_into_view_if_needed()
+    filter_btn.click()
+except Exception:
+    page.screenshot(path="debug.png", full_page=True)
+    raise
         page.wait_for_timeout(1500)
 
         rows = []
